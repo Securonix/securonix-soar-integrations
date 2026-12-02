@@ -478,6 +478,411 @@
             ]
         },
         {
+            "desc": "Block or quarantine a client by setting its policy to Blocked or a group policy",
+            "label": "Block Client",
+            "name": "meraki_block_client",
+            "type": "Containment",
+            "sampleOutput": "",
+            "inParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Client ID",
+                    "name": "clientId",
+                    "desc": "Client ID or MAC address",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Group Policy ID",
+                    "name": "groupPolicyId",
+                    "desc": "Group policy ID to assign instead of Blocked (optional)",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                }
+            ],
+            "outParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Client ID",
+                    "name": "clientId",
+                    "desc": "Client ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Policy",
+                    "name": "policy",
+                    "desc": "Updated client policy object",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ]
+        },
+        {
+            "desc": "Unblock a client by resetting its policy to Normal",
+            "label": "Unblock Client",
+            "name": "meraki_unblock_client",
+            "type": "Remediation",
+            "sampleOutput": "",
+            "inParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Client ID",
+                    "name": "clientId",
+                    "desc": "Client ID or MAC address",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ],
+            "outParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Client ID",
+                    "name": "clientId",
+                    "desc": "Client ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Policy",
+                    "name": "policy",
+                    "desc": "Updated client policy object",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ]
+        },
+        {
+            "desc": "Replace L3 firewall rules for a Meraki MX network (e.g. block IP/CIDR)",
+            "label": "Update L3 Firewall Rules",
+            "name": "meraki_update_l3_firewall_rules",
+            "type": "Containment",
+            "sampleOutput": "",
+            "inParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Rules",
+                    "name": "rules",
+                    "desc": "Array of firewall rule objects (comment, policy, protocol, srcPort, srcCidr, destPort, destCidr, syslogEnabled)",
+                    "type": "List",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Replace All Rules",
+                    "name": "replaceAll",
+                    "desc": "If true, replace the entire ruleset. If false (default), prepend new rules and preserve existing ones.",
+                    "type": "Boolean",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Syslog Default Rule",
+                    "name": "syslogDefaultRule",
+                    "desc": "Log hits against the default firewall rule",
+                    "type": "Boolean",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                }
+            ],
+            "outParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Rules",
+                    "name": "rules",
+                    "desc": "Updated list of firewall rules",
+                    "type": "List",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ]
+        },
+        {
+            "desc": "Update content filtering settings for a Meraki MX network (block URLs/domains)",
+            "label": "Update Content Filtering",
+            "name": "meraki_update_content_filtering",
+            "type": "Containment",
+            "sampleOutput": "",
+            "inParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Blocked URL Patterns",
+                    "name": "blockedUrlPatterns",
+                    "desc": "List of URL patterns to block (e.g. example.com, *.evil.com)",
+                    "type": "List",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Blocked URL Categories",
+                    "name": "blockedUrlCategories",
+                    "desc": "List of category ID objects to block",
+                    "type": "List",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Allowed URL Patterns",
+                    "name": "allowedUrlPatterns",
+                    "desc": "List of URL patterns to allow",
+                    "type": "List",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "URL Category List Size",
+                    "name": "urlCategoryListSize",
+                    "desc": "One of: topSites, fullList",
+                    "type": "String",
+                    "values": ["topSites", "fullList"],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                }
+            ],
+            "outParameters": [
+                {
+                    "label": "Network ID",
+                    "name": "networkId",
+                    "desc": "Network ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Content Filtering",
+                    "name": "contentFiltering",
+                    "desc": "Updated content filtering configuration",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ]
+        },
+        {
+            "desc": "Disable, enable, or change the VLAN of a Meraki switch port to isolate a wired device",
+            "label": "Update Switch Port",
+            "name": "meraki_update_switch_port",
+            "type": "Containment",
+            "sampleOutput": "",
+            "inParameters": [
+                {
+                    "label": "Serial",
+                    "name": "serial",
+                    "desc": "Switch serial number",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Port ID",
+                    "name": "portId",
+                    "desc": "Switch port ID (e.g. 1, 2, 3)",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Enabled",
+                    "name": "enabled",
+                    "desc": "Enable (true) or disable (false) the port",
+                    "type": "Boolean",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "VLAN",
+                    "name": "vlan",
+                    "desc": "Access VLAN ID to assign (e.g. quarantine VLAN)",
+                    "type": "Number",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Voice VLAN",
+                    "name": "voiceVlan",
+                    "desc": "Voice VLAN ID",
+                    "type": "Number",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Type",
+                    "name": "type",
+                    "desc": "Port type: access or trunk",
+                    "type": "String",
+                    "values": ["access", "trunk"],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Name",
+                    "name": "name",
+                    "desc": "Port name",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                },
+                {
+                    "label": "Allow Infrastructure Change",
+                    "name": "allowInfrastructureChange",
+                    "desc": "Set to true to allow changes on trunk or uplink ports. Use with caution.",
+                    "type": "Boolean",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": true,
+                    "encrypted": false
+                }
+            ],
+            "outParameters": [
+                {
+                    "label": "Serial",
+                    "name": "serial",
+                    "desc": "Switch serial number",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Port ID",
+                    "name": "portId",
+                    "desc": "Switch port ID",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                },
+                {
+                    "label": "Port",
+                    "name": "port",
+                    "desc": "Updated switch port object",
+                    "type": "String",
+                    "values": [],
+                    "isSecret": false,
+                    "optional": false,
+                    "encrypted": false
+                }
+            ]
+        },
+        {
             "desc": "Update Meraki device attributes (name/tags/notes/location)",
             "label": "Update Device",
             "name": "meraki_update_device",
