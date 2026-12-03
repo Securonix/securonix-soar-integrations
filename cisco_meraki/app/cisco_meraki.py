@@ -19,25 +19,17 @@ class CiscoMeraki():
     def __init__(self) -> None:
         self.logger = logging.getLogger()
 
-    @staticmethod
-    def _get_connection(request):
-        """Extract connection params from request, falling back to parameters if needed."""
-        conn = request.connectionParameters if hasattr(request, 'connectionParameters') else request
-        if not isinstance(conn, dict) or not conn.get('api_key'):
-            # Platform may merge connection params into parameters
-            conn = request.parameters if hasattr(request, 'parameters') else conn
-        if not isinstance(conn, dict):
-            raise ValueError("Unable to extract connectionParameters from request.")
-        return conn
+    _logger = logging.getLogger(__name__)
 
-    def _get_base_url(self, connection_parameters):
+    @staticmethod
+    def _get_base_url(connection_parameters):
         base_url = (
             connection_parameters.get('base_url') or 'https://api.meraki.com/api/v1'
         ).rstrip('/')
         parsed = urlparse(base_url)
         if (
             parsed.scheme != 'https'
-            or parsed.hostname not in self._ALLOWED_MERAKI_HOSTS
+            or parsed.hostname not in CiscoMeraki._ALLOWED_MERAKI_HOSTS
             or parsed.path != '/api/v1'
             or parsed.netloc != parsed.hostname
             or parsed.query
@@ -45,7 +37,7 @@ class CiscoMeraki():
         ):
             raise ValueError(
                 f"Invalid Cisco Meraki API base URL '{base_url}'. "
-                f"Allowed hosts: {sorted(self._ALLOWED_MERAKI_HOSTS)}"
+                f"Allowed hosts: {sorted(CiscoMeraki._ALLOWED_MERAKI_HOSTS)}"
             )
         return base_url
 
@@ -127,21 +119,22 @@ class CiscoMeraki():
     # Test Connection
     # ---------------------------------------------------------------------
     def test_connection(self, connectionParameters: dict):
+        base_url = self._get_base_url(connectionParameters)
+        api_key = connectionParameters['api_key']
+
         try:
-            conn = self._get_connection(connectionParameters)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
                 "Content-Type": "application/json"
             }
+
             resp = self._safe_request('GET', f"{base_url}/organizations", headers=headers, timeout=30)
             if resp.status_code >= 300:
                 raise Exception(resp.text)
             return {'status': 'success', 'message': 'Connected to Cisco Meraki successfully.'}
         except Exception as e:
-            self.logger.error("Exception while testing connection", exc_info=e)
+            CiscoMeraki._logger.error("Exception while testing connection", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -149,9 +142,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_networks(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -198,7 +190,7 @@ class CiscoMeraki():
             return result
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_get_networks'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_get_networks'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -206,9 +198,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_devices(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -245,7 +236,7 @@ class CiscoMeraki():
             }
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_get_devices'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_get_devices'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -253,9 +244,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_device_uplink(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -291,7 +281,7 @@ class CiscoMeraki():
             }
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_get_device_uplink'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_get_device_uplink'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -299,9 +289,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_clients(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -337,7 +326,7 @@ class CiscoMeraki():
             }
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_get_clients'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_get_clients'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -345,9 +334,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_remove_device(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -375,7 +363,7 @@ class CiscoMeraki():
             }
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_remove_device'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_remove_device'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -383,9 +371,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_device(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -418,7 +405,7 @@ class CiscoMeraki():
             }
 
         except Exception as e:
-            self.logger.error("error while running action 'meraki_update_device'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_update_device'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -426,9 +413,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_block_client(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -458,7 +444,7 @@ class CiscoMeraki():
                 "policy": resp.json()
             }
         except Exception as e:
-            self.logger.error("error while running action 'meraki_block_client'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_block_client'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -466,9 +452,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_unblock_client(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -490,7 +475,7 @@ class CiscoMeraki():
                 "policy": resp.json()
             }
         except Exception as e:
-            self.logger.error("error while running action 'meraki_unblock_client'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_unblock_client'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -498,9 +483,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_l3_firewall_rules(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -571,7 +555,7 @@ class CiscoMeraki():
                 "rules": resp.json().get('rules', [])
             }
         except Exception as e:
-            self.logger.error("error while running action 'meraki_update_l3_firewall_rules'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_update_l3_firewall_rules'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -579,9 +563,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_content_filtering(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -649,7 +632,7 @@ class CiscoMeraki():
                 "contentFiltering": resp.json()
             }
         except Exception as e:
-            self.logger.error("error while running action 'meraki_update_content_filtering'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_update_content_filtering'", exc_info=e)
             raise Exception(str(e))
 
     # ---------------------------------------------------------------------
@@ -657,9 +640,8 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_switch_port(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request)
-            base_url = self._get_base_url(conn)
-            api_key = conn['api_key']
+            base_url = self._get_base_url(request.connectionParameters)
+            api_key = request.connectionParameters['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -732,14 +714,15 @@ class CiscoMeraki():
                 "port": resp.json()
             }
         except Exception as e:
-            self.logger.error("error while running action 'meraki_update_switch_port'", exc_info=e)
+            CiscoMeraki._logger.error("error while running action 'meraki_update_switch_port'", exc_info=e)
             raise Exception(str(e))
 
     # =========================
     # Internal helper methods
     # =========================
 
-    def _rule_key(self, rule):
+    @staticmethod
+    def _rule_key(rule):
         """Normalised key for firewall rule deduplication.
         Compares the six routing fields case-insensitively so rules that differ
         only in optional fields (e.g. syslogEnabled omitted vs. False) are
@@ -751,13 +734,15 @@ class CiscoMeraki():
             bool(rule.get('syslogEnabled', False))
         )
 
-    def _parse_retry_after(self, headers, default=2, cap=60):
+    @staticmethod
+    def _parse_retry_after(headers, default=2, cap=60):
         try:
             return max(0, min(int(headers.get('Retry-After', default)), cap))
         except (ValueError, TypeError):
             return default
 
-    def _safe_request(self, method, url, headers, timeout=30, **kwargs):
+    @staticmethod
+    def _safe_request(method, url, headers, timeout=30, **kwargs):
         """Issue a single HTTP request, following redirects only to approved Meraki hosts.
         - Flattens query params into the URL once so they are not duplicated on redirects.
         - Validates redirect destinations: HTTPS, approved host, standard port, no credentials.
@@ -784,7 +769,7 @@ class CiscoMeraki():
             parsed = urlparse(redirect_url)
             if (
                 parsed.scheme != 'https'
-                or not self._is_approved_redirect_host(parsed.hostname)
+                or not CiscoMeraki._is_approved_redirect_host(parsed.hostname)
                 or parsed.port not in (None, 443)
                 or parsed.username is not None
                 or parsed.password is not None
@@ -799,24 +784,26 @@ class CiscoMeraki():
             hops += 1
         return resp
 
-    def _get_with_retry(self, url, params, headers, max_retries=3):
+    @staticmethod
+    def _get_with_retry(url, params, headers, max_retries=3):
         resp = None
         for attempt in range(max_retries):
-            resp = self._safe_request('GET', url, headers=headers, params=params)
+            resp = CiscoMeraki._safe_request('GET', url, headers=headers, params=params)
             if resp.status_code == 429 and attempt < max_retries - 1:
-                time.sleep(self._parse_retry_after(resp.headers))
+                time.sleep(CiscoMeraki._parse_retry_after(resp.headers))
                 continue
             if resp.status_code >= 300:
                 raise Exception(f"HTTP {resp.status_code}: {resp.text}")
             return resp
         raise Exception(f"HTTP {resp.status_code}: {resp.text}")
 
-    def _post_with_retry(self, url, headers, payload, max_retries=3):
+    @staticmethod
+    def _post_with_retry(url, headers, payload, max_retries=3):
         resp = None
         for attempt in range(max_retries):
-            resp = self._safe_request('POST', url, headers=headers, json=payload)
+            resp = CiscoMeraki._safe_request('POST', url, headers=headers, json=payload)
             if resp.status_code == 429 and attempt < max_retries - 1:
-                time.sleep(self._parse_retry_after(resp.headers))
+                time.sleep(CiscoMeraki._parse_retry_after(resp.headers))
                 continue
             if resp.status_code == 204:
                 return resp
@@ -825,12 +812,13 @@ class CiscoMeraki():
             return resp
         raise Exception(f"HTTP {resp.status_code}: {resp.text}")
 
-    def _put_with_retry(self, url, headers, payload, max_retries=3):
+    @staticmethod
+    def _put_with_retry(url, headers, payload, max_retries=3):
         resp = None
         for attempt in range(max_retries):
-            resp = self._safe_request('PUT', url, headers=headers, json=payload)
+            resp = CiscoMeraki._safe_request('PUT', url, headers=headers, json=payload)
             if resp.status_code == 429 and attempt < max_retries - 1:
-                time.sleep(self._parse_retry_after(resp.headers))
+                time.sleep(CiscoMeraki._parse_retry_after(resp.headers))
                 continue
             if resp.status_code >= 300:
                 raise Exception(f"HTTP {resp.status_code}: {resp.text}")
