@@ -19,6 +19,15 @@ class CiscoMeraki():
     def __init__(self) -> None:
         self.logger = logging.getLogger()
 
+    @staticmethod
+    def _get_connection(connection_parameters):
+        """Safely extract connection params whether passed as dict or object."""
+        if hasattr(connection_parameters, 'connectionParameters'):
+            connection_parameters = connection_parameters.connectionParameters
+        if connection_parameters is None:
+            raise ValueError("connectionParameters is required.")
+        return connection_parameters
+
     def _get_base_url(self, connection_parameters):
         base_url = (
             connection_parameters.get('base_url') or 'https://api.meraki.com/api/v1'
@@ -116,16 +125,15 @@ class CiscoMeraki():
     # Test Connection
     # ---------------------------------------------------------------------
     def test_connection(self, connectionParameters: dict):
-        base_url = self._get_base_url(connectionParameters)
-        api_key = connectionParameters['api_key']
-
         try:
+            conn = self._get_connection(connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
                 "Content-Type": "application/json"
             }
-
             resp = self._safe_request('GET', f"{base_url}/organizations", headers=headers, timeout=30)
             if resp.status_code >= 300:
                 raise Exception(resp.text)
@@ -139,8 +147,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_networks(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -195,8 +204,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_devices(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -241,8 +251,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_device_uplink(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -286,8 +297,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_clients(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -331,8 +343,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_remove_device(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -368,8 +381,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_device(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
@@ -410,8 +424,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_block_client(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -449,8 +464,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_unblock_client(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -480,8 +496,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_l3_firewall_rules(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -560,8 +577,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_content_filtering(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
@@ -637,8 +655,9 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_switch_port(self, request: RequestBody) -> dict:
         try:
-            base_url = self._get_base_url(request.connectionParameters)
-            api_key = request.connectionParameters['api_key']
+            conn = self._get_connection(request.connectionParameters)
+            base_url = self._get_base_url(conn)
+            api_key = conn['api_key']
             headers = {
                 "X-Cisco-Meraki-API-Key": api_key,
                 "Accept": "application/json",
