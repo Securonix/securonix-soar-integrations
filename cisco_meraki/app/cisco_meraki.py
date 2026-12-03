@@ -22,13 +22,21 @@ class CiscoMeraki():
     @staticmethod
     def _get_connection(request):
         """Extract connection params from request, falling back to parameters if needed."""
-        conn = request.connectionParameters if hasattr(request, 'connectionParameters') else request
-        if not isinstance(conn, dict) or not conn.get('api_key'):
-            # Platform may merge connection params into parameters
-            conn = request.parameters if hasattr(request, 'parameters') else conn
-        if not isinstance(conn, dict):
-            raise ValueError("Unable to extract connectionParameters from request.")
-        return conn
+        # If passed a plain dict directly (e.g. test_connection), use it as-is
+        if isinstance(request, dict):
+            return request
+        conn = getattr(request, 'connectionParameters', None)
+        if isinstance(conn, dict) and conn.get('api_key'):
+            return conn
+        # Fall back to parameters if connectionParameters is missing/empty
+        params = getattr(request, 'parameters', None)
+        if isinstance(params, dict) and params.get('api_key'):
+            return params
+        raise ValueError(
+            f"Cannot find api_key in connectionParameters or parameters. "
+            f"Request type: {type(request).__name__}, "
+            f"connectionParameters: {conn!r}"
+        )
 
     def _get_base_url(self, connection_parameters):
         base_url = (
@@ -206,6 +214,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_devices(self, request: RequestBody) -> dict:
         try:
+            self.logger.error("DEBUG request type=%s connectionParameters=%r parameters=%r", type(request).__name__, getattr(request, 'connectionParameters', 'MISSING'), getattr(request, 'parameters', 'MISSING'))
             conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
