@@ -20,13 +20,15 @@ class CiscoMeraki():
         self.logger = logging.getLogger()
 
     @staticmethod
-    def _get_connection(connection_parameters):
-        """Safely extract connection params whether passed as dict or object."""
-        if hasattr(connection_parameters, 'connectionParameters'):
-            connection_parameters = connection_parameters.connectionParameters
-        if connection_parameters is None:
-            raise ValueError("connectionParameters is required.")
-        return connection_parameters
+    def _get_connection(request):
+        """Extract connection params from request, falling back to parameters if needed."""
+        conn = request.connectionParameters if hasattr(request, 'connectionParameters') else request
+        if not isinstance(conn, dict) or not conn.get('api_key'):
+            # Platform may merge connection params into parameters
+            conn = request.parameters if hasattr(request, 'parameters') else conn
+        if not isinstance(conn, dict):
+            raise ValueError("Unable to extract connectionParameters from request.")
+        return conn
 
     def _get_base_url(self, connection_parameters):
         base_url = (
@@ -147,7 +149,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_networks(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -204,7 +206,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_devices(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -251,7 +253,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_device_uplink(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -297,7 +299,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_get_clients(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -343,7 +345,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_remove_device(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -381,7 +383,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_device(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             
@@ -424,7 +426,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_block_client(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             headers = {
@@ -464,7 +466,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_unblock_client(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             headers = {
@@ -496,7 +498,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_l3_firewall_rules(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             headers = {
@@ -577,7 +579,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_content_filtering(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             headers = {
@@ -655,7 +657,7 @@ class CiscoMeraki():
     # ---------------------------------------------------------------------
     def meraki_update_switch_port(self, request: RequestBody) -> dict:
         try:
-            conn = self._get_connection(request.connectionParameters)
+            conn = self._get_connection(request)
             base_url = self._get_base_url(conn)
             api_key = conn['api_key']
             headers = {
