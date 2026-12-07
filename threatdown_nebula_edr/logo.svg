@@ -1,0 +1,6 @@
+<svg width="500" height="140" viewBox="0 0 500 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="500" height="140" fill="#ffffff"/>
+  <rect x="24" y="42" width="56" height="56" rx="12" fill="#0050c8"/>
+  <path d="M38 52 h28 v8 H46 v32 h-8 V60 h-8 v-8z" fill="#ffffff"/>
+  <text x="100" y="86" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#0050c8">ThreatDown Nebula EDR</text>
+</svg>
