@@ -1,0 +1,16 @@
+{
+    "name": "mimecast_v2",
+    "type": "python",
+    "clazz": "app.mimecast_v2",
+    "label": "Mimecast v2",
+    "native": false,
+    "testUrl": "",
+    "category": "Email Security and Threat Intelligence",
+    "functions": [],
+    "isLicensed": true,
+    "pathToLogo": "",
+    "encodedLogo": "",
+    "connectionParameters": [],
+    "isMultiAuthentication": false,
+    "desc": "Mimecast API 2.0 SOAR integration using OAuth Client ID and Client Secret. Supports the same email security response and threat investigation actions as the original Mimecast connector, for tenants on Mimecast API 2.0."
+}

@@ -12,93 +12,19 @@ from datetime import datetime, timedelta, timezone
 
 _PAGE_SIZE_MIN = 1
 _PAGE_SIZE_MAX = 500
-_DEFAULT_OAUTH_URL = "https://api.services.mimecast.com/oauth/token"
-_DEFAULT_API_V2_BASE_URL = "https://api.services.mimecast.com"
-
-
-def _api_version(connection_parameters: dict) -> str:
-    raw = str(connection_parameters.get("api_version") or "1.0").strip().lower()
-    if raw in ("2", "2.0", "v2"):
-        return "2.0"
-    return "1.0"
-
-
-def _require_non_empty(connection_parameters: dict, name: str) -> str:
-    value = connection_parameters.get(name)
-    if value is None or (isinstance(value, str) and not value.strip()):
-        raise ValueError(f"Missing required connection parameter: {name}")
-    return value.strip() if isinstance(value, str) else str(value)
 
 
 def _init_client(connectionParameters):
-    version = _api_version(connectionParameters)
-    base_url = connectionParameters.get("base_url")
-    if isinstance(base_url, str):
-        base_url = base_url.strip().rstrip("/")
-    client = {"api_version": version, "base_url": base_url or ""}
-    if version == "2.0":
-        if not client["base_url"]:
-            client["base_url"] = _DEFAULT_API_V2_BASE_URL
-        client["oauth_url"] = (
-            connectionParameters.get("oauth_url") or _DEFAULT_OAUTH_URL
-        ).strip()
-        client["client_id"] = _require_non_empty(connectionParameters, "client_id")
-        client["client_secret"] = _require_non_empty(connectionParameters, "client_secret")
-        client["_access_token"] = None
-        client["_token_expires_at"] = None
-        return client
-    client["base_url"] = _require_non_empty(connectionParameters, "base_url")
-    client["access_key"] = connectionParameters["access_key"]
-    client["secret_key"] = connectionParameters["secret_key"]
-    client["app_id"] = connectionParameters["app_id"]
-    client["app_key"] = connectionParameters["app_key"]
-    return client
+    return {
+        "base_url": connectionParameters["base_url"],
+        "access_key": connectionParameters["access_key"],
+        "secret_key": connectionParameters["secret_key"],
+        "app_id": connectionParameters["app_id"],
+        "app_key": connectionParameters["app_key"],
+    }
 
 
-def _ensure_access_token(client):
-    now = datetime.now(timezone.utc)
-    token = client.get("_access_token")
-    expires_at = client.get("_token_expires_at")
-    if token and expires_at and now < expires_at:
-        return token
-    response = requests.post(
-        client["oauth_url"],
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        data={
-            "grant_type": "client_credentials",
-            "client_id": client["client_id"],
-            "client_secret": client["client_secret"],
-        },
-        timeout=30,
-    )
-    if response.status_code >= 300:
-        raise Exception(
-            f"Mimecast OAuth error HTTP {response.status_code}: "
-            f"{response.text or '(empty response body)'}"
-        )
-    body = response.json()
-    access_token = body.get("access_token")
-    if not access_token:
-        raise Exception("Mimecast OAuth response did not include access_token.")
-    try:
-        expires_in = int(body.get("expires_in", 3600))
-    except (TypeError, ValueError):
-        expires_in = 3600
-    client["_access_token"] = access_token
-    client["_token_expires_at"] = now + timedelta(seconds=max(expires_in - 60, 0))
-    return access_token
-
-
-def _headers_for_request(client, uri):
-    if client["api_version"] == "2.0":
-        return {
-            "Authorization": f"Bearer {_ensure_access_token(client)}",
-            "Content-Type": "application/json",
-        }
-    return _headers_v1(client, uri)
-
-
-def _headers_v1(client, uri):
+def _headers(client, uri):
     request_id = str(uuid.uuid4())
     timestamp = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S UTC")
     secret = str(client["secret_key"]).strip()
@@ -122,7 +48,7 @@ def _headers_v1(client, uri):
 
 def _post(client, uri, payload):
     url = f"{client['base_url']}{uri}"
-    response = requests.post(url, headers=_headers_for_request(client, uri), json=payload, timeout=30)
+    response = requests.post(url, headers=_headers(client, uri), json=payload, timeout=30)
     if response.status_code >= 300:
         raise Exception(f"HTTP {response.status_code}: {response.text or '(empty response body)'}")
     body = response.json()

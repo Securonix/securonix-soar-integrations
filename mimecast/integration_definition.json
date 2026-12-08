@@ -1,93 +1,53 @@
 {
   "connectionParameters": [
       {
-          "label": "API Version",
-          "name": "api_version",
-          "desc": "Use 2.0 for OAuth Client ID and Client Secret. Omit or 1.0 for legacy API keys.",
-          "type": "String",
-          "values": ["1.0", "2.0"],
-          "isSecret": false,
-          "optional": true,
-          "encrypted": false
-      },
-      {
           "label": "Base URL",
           "name": "base_url",
-          "desc": "API 1.0: regional URL (example: https://us-api.mimecast.com). API 2.0: https://api.services.mimecast.com (default if empty).",
+          "desc": "Mimecast API base URL (example: https://us-api.mimecast.com)",
           "type": "String",
           "values": [],
           "isSecret": false,
-          "optional": true,
+          "optional": false,
           "encrypted": false
-      },
-      {
-          "label": "OAuth Token URL",
-          "name": "oauth_url",
-          "desc": "API 2.0 only (default: https://api.services.mimecast.com/oauth/token).",
-          "type": "String",
-          "values": [],
-          "isSecret": false,
-          "optional": true,
-          "encrypted": false
-      },
-      {
-          "label": "Client ID",
-          "name": "client_id",
-          "desc": "API 2.0 only. Mimecast API 2.0 application Client ID.",
-          "type": "String",
-          "values": [],
-          "isSecret": false,
-          "optional": true,
-          "encrypted": false
-      },
-      {
-          "label": "Client Secret",
-          "name": "client_secret",
-          "desc": "API 2.0 only. Mimecast API 2.0 application Client Secret.",
-          "type": "String",
-          "values": [],
-          "isSecret": true,
-          "optional": true,
-          "encrypted": true
       },
       {
           "label": "Access Key",
           "name": "access_key",
-          "desc": "API 1.0 only. Mimecast access key.",
+          "desc": "Mimecast access key",
           "type": "String",
           "values": [],
           "isSecret": false,
-          "optional": true,
+          "optional": false,
           "encrypted": false
       },
       {
           "label": "Secret Key",
           "name": "secret_key",
-          "desc": "API 1.0 only. Mimecast secret key.",
+          "desc": "Mimecast secret key",
           "type": "String",
           "values": [],
           "isSecret": true,
-          "optional": true,
+          "optional": false,
           "encrypted": false
       },
       {
           "label": "Application ID",
           "name": "app_id",
-          "desc": "API 1.0 only. Mimecast application ID.",
+          "desc": "Mimecast application ID",
           "type": "String",
           "values": [],
           "isSecret": false,
-          "optional": true,
+          "optional": false,
           "encrypted": false
       },
       {
           "label": "Application Key",
           "name": "app_key",
-          "desc": "API 1.0 only. Mimecast application key.",
+          "desc": "Mimecast application key",
           "type": "String",
           "values": [],
           "isSecret": true,
-          "optional": true,
+          "optional": false,
           "encrypted": false
       }
   ],

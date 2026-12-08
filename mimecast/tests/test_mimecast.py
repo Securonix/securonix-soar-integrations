@@ -87,28 +87,3 @@ def test_mimecast_test_connection(mock_post):
     mock_post.return_value = mock_response({"data": []})
     resp = integration_class.test_connection(CONN["connectionParameters"])
     assert resp["status"] == "success"
-
-
-CONN_V2 = {
-    "connectionParameters": {
-        "api_version": "2.0",
-        "client_id": "client-id",
-        "client_secret": "client-secret",
-        "base_url": "https://api.services.mimecast.com",
-    }
-}
-
-
-@patch("app.mimecast.requests.post")
-def test_mimecast_test_connection_api_v2(mock_post):
-    mock_post.side_effect = [
-        mock_response({"access_token": "tok", "expires_in": 3600}),
-        mock_response({"meta": {"status": 200}, "data": []}),
-    ]
-    resp = integration_class.test_connection(CONN_V2["connectionParameters"])
-    assert resp["status"] == "success"
-    assert mock_post.call_count == 2
-    token_call = mock_post.call_args_list[0]
-    assert token_call[0][0] == "https://api.services.mimecast.com/oauth/token"
-    api_call = mock_post.call_args_list[1]
-    assert api_call[1]["headers"]["Authorization"] == "Bearer tok"
