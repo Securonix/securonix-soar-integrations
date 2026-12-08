@@ -1,0 +1,16 @@
+{
+  "name": "threatdown_nebula_edr",
+  "type": "python",
+  "clazz": "app.threatdown_nebula_edr",
+  "label": "ThreatDown Nebula EDR",
+  "native": false,
+  "testUrl": "",
+  "category": "Endpoint Security",
+  "functions": [],
+  "isLicensed": true,
+  "pathToLogo": "",
+  "encodedLogo": "",
+  "connectionParameters": [],
+  "isMultiAuthentication": false,
+  "desc": "ThreatDown Nebula (Malwarebytes Nebula) EDR integration. Search endpoints and detections, inspect jobs and quarantine lists, and run response actions: isolate or unisolate hosts, bulk isolation, threat scans, scan-and-remediate, delete or restore quarantined files, and reboot endpoints. Authentication is OAuth2 client credentials with the Nebula accountid header on every request."
+}

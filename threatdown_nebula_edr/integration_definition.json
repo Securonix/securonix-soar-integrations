@@ -1,0 +1,1649 @@
+{
+  "connectionParameters": [
+    {
+      "label": "Account ID",
+      "name": "account_id",
+      "desc": "Nebula account UUID (from the Nebula console URL after cloud.threatdown.com/)",
+      "type": "String",
+      "values": [],
+      "isSecret": false,
+      "optional": false,
+      "encrypted": false
+    },
+    {
+      "label": "Client ID",
+      "name": "client_id",
+      "desc": "OAuth2 client ID from Nebula Integrate page",
+      "type": "String",
+      "values": [],
+      "isSecret": false,
+      "optional": false,
+      "encrypted": false
+    },
+    {
+      "label": "Client Secret",
+      "name": "client_secret",
+      "desc": "OAuth2 client secret from Nebula Integrate page",
+      "type": "String",
+      "values": [],
+      "isSecret": true,
+      "optional": false,
+      "encrypted": true
+    },
+    {
+      "label": "Base URL",
+      "name": "base_url",
+      "desc": "ThreatDown API base URL (default: https://api.malwarebytes.com)",
+      "type": "String",
+      "values": [],
+      "isSecret": false,
+      "optional": true,
+      "encrypted": false
+    },
+    {
+      "label": "OAuth Scope",
+      "name": "oauth_scope",
+      "desc": "Token scope (default: read write execute)",
+      "type": "String",
+      "values": [],
+      "isSecret": false,
+      "optional": true,
+      "encrypted": false
+    },
+    {
+      "label": "Verify SSL",
+      "name": "verify_ssl",
+      "desc": "Verify SSL certificates (default true)",
+      "type": "String",
+      "values": [
+        "true",
+        "false"
+      ],
+      "isSecret": false,
+      "optional": true,
+      "encrypted": false
+    }
+  ],
+  "isMultiAuthentication": false,
+  "desc": "ThreatDown Nebula (Malwarebytes Nebula) EDR integration. Search endpoints and detections, inspect jobs and quarantine lists, and run response actions: isolate or unisolate hosts, bulk isolation, threat scans, scan-and-remediate, delete or restore quarantined files, and reboot endpoints. Authentication is OAuth2 client credentials with the Nebula accountid header on every request.",
+  "functions": [
+    {
+      "label": "Search Endpoints",
+      "name": "search_endpoints",
+      "type": "Investigate",
+      "desc": "Search managed endpoints in the Nebula account (POST /nebula/v1/endpoints).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Filter by endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Host Name",
+          "name": "host_name",
+          "desc": "Exact host name match",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Name Search",
+          "name": "name_multi_search",
+          "desc": "Search alias, host name, or FQDN",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Policy Name",
+          "name": "policy_name",
+          "desc": "Filter by policy name",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Policy ID",
+          "name": "policy_id",
+          "desc": "Filter by policy UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Domain Name",
+          "name": "domain_name",
+          "desc": "Filter by AD domain",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Is Isolated",
+          "name": "is_isolated",
+          "desc": "Filter isolated endpoints",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Infection Found",
+          "name": "infection_found",
+          "desc": "Filter endpoints with threats found",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Page Size",
+          "name": "page_size",
+          "desc": "Results per page (default 50)",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor from prior response",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Total matching records",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor for the next page",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Get Endpoint",
+      "name": "get_endpoint",
+      "type": "Investigate",
+      "desc": "Get endpoint details by ID (GET /nebula/v1/endpoints/{id}).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Endpoint ID",
+          "name": "endpoint_id",
+          "desc": "Endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "ID",
+          "name": "id",
+          "desc": "Endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Policy ID",
+          "name": "policy_id",
+          "desc": "Assigned policy UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Group ID",
+          "name": "group_id",
+          "desc": "Assigned group UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Name",
+          "name": "name",
+          "desc": "Endpoint display name",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Online",
+          "name": "online",
+          "desc": "Whether the endpoint is online",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Is Deleted",
+          "name": "is_deleted",
+          "desc": "Whether the endpoint was unregistered",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "OS Architecture",
+          "name": "os_architecture",
+          "desc": "OS architecture",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "OS Platform",
+          "name": "os_platform",
+          "desc": "OS platform",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "OS Release Name",
+          "name": "os_release_name",
+          "desc": "OS release name",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Last Seen At",
+          "name": "last_seen_at",
+          "desc": "Last online check-in timestamp",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Search Detections",
+      "name": "search_detections",
+      "type": "Investigate",
+      "desc": "Search malware/threat detections (POST /nebula/v1/detections).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Filter by endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Threat Name",
+          "name": "threat_name",
+          "desc": "Filter by threat name",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Category",
+          "name": "category",
+          "desc": "Filter by category",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Filter by detection status",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Path",
+          "name": "path",
+          "desc": "Filter by file path",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "Filter by originating job UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Protection Status",
+          "name": "protection_status",
+          "desc": "Endpoint protection status filter",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Scanned At After",
+          "name": "scanned_at_after",
+          "desc": "ISO timestamp lower bound",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Scanned At Before",
+          "name": "scanned_at_before",
+          "desc": "ISO timestamp upper bound",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Page Size",
+          "name": "page_size",
+          "desc": "Results per page (default 50)",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Total matching records",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor for the next page",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Get Job",
+      "name": "get_job",
+      "type": "Investigate",
+      "desc": "Get job details and status (GET /nebula/v1/jobs/{id}).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "Job UUID returned from a response action",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "ID",
+          "name": "id",
+          "desc": "Job UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine Name",
+          "name": "machine_name",
+          "desc": "Target endpoint name",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Command",
+          "name": "command",
+          "desc": "Nebula job command",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Issued At",
+          "name": "issued_at",
+          "desc": "When the job was issued",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Issued By Email",
+          "name": "issued_by_email",
+          "desc": "User email that issued the job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "State",
+          "name": "state",
+          "desc": "Job state code",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Expires At",
+          "name": "expires_at",
+          "desc": "Job expiry timestamp",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Scan ID",
+          "name": "scan_id",
+          "desc": "Related scan UUID when applicable",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Search Jobs",
+      "name": "search_jobs",
+      "type": "Investigate",
+      "desc": "Search issued jobs (POST /nebula/v1/jobs/search).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Job ID",
+          "name": "id",
+          "desc": "Filter by single job UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Command",
+          "name": "command",
+          "desc": "Filter by Nebula command",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Filter by endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Issued At After",
+          "name": "issued_at_after",
+          "desc": "ISO timestamp lower bound",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Issued At Before",
+          "name": "issued_at_before",
+          "desc": "ISO timestamp upper bound",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Job status filter code",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Page Size",
+          "name": "page_size",
+          "desc": "Results per page",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Total matching records",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor for the next page",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "List Endpoint Quarantine",
+      "name": "list_endpoint_quarantine",
+      "type": "Investigate",
+      "desc": "List quarantined items on one endpoint.",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Endpoint ID",
+          "name": "endpoint_id",
+          "desc": "Endpoint UUID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Page Size",
+          "name": "page_size",
+          "desc": "Page size",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Total matching records",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Next Cursor",
+          "name": "next_cursor",
+          "desc": "Pagination cursor for the next page",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Isolate Host",
+      "name": "isolate_host",
+      "type": "Containment",
+      "desc": "Isolate endpoint(s) to block lateral movement (command.edr.isolation).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Desktop",
+          "name": "isolate_desktop",
+          "desc": "Isolate desktop UI (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Network",
+          "name": "isolate_network",
+          "desc": "Isolate network (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Process",
+          "name": "isolate_process",
+          "desc": "Isolate processes (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Unisolate Host",
+      "name": "unisolate_host",
+      "type": "Containment",
+      "desc": "Remove endpoint isolation (command.edr.unlock).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Bulk Isolate Hosts",
+      "name": "bulk_isolate_hosts",
+      "type": "Containment",
+      "desc": "Isolate multiple endpoints via POST /nebula/v1/jobs/bulk (explicit IDs and/or search queries).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (optional if queries_json is set)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Queries JSON",
+          "name": "queries_json",
+          "desc": "JSON array of endpoint search filters (same fields as Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Desktop",
+          "name": "isolate_desktop",
+          "desc": "Isolate desktop UI (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Network",
+          "name": "isolate_network",
+          "desc": "Isolate network (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Isolate Process",
+          "name": "isolate_process",
+          "desc": "Isolate processes (default true)",
+          "type": "String",
+          "values": [
+            "true",
+            "false"
+          ],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Scan Host",
+      "name": "scan_host",
+      "type": "Investigate",
+      "desc": "Scan endpoint without automatic remediation (command.threat.scan).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Scan Type",
+          "name": "scan_type",
+          "desc": "Scan type: ThreatScan (default), CustomScan, or HyperScan",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Quarantine Malicious File",
+      "name": "quarantine_malicious_file",
+      "type": "Containment",
+      "desc": "Scan and quarantine detected threats (command.threat.scan.remediate).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Scan Type",
+          "name": "scan_type",
+          "desc": "Scan type: ThreatScan (default), CustomScan, or HyperScan",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Delete Malicious File",
+      "name": "delete_malicious_file",
+      "type": "Remediation",
+      "desc": "Permanently delete quarantined items (command.threat.quarantine.remove). Uses detection id from Search Detections, not detection_id.",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Detection IDs",
+          "name": "detection_ids",
+          "desc": "Comma-separated detection UUIDs (id field from Search Detections)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Restore Quarantined File",
+      "name": "restore_quarantined_file",
+      "type": "Remediation",
+      "desc": "Restore items from quarantine (command.threat.quarantine.restore).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Detection IDs",
+          "name": "detection_ids",
+          "desc": "Comma-separated detection UUIDs (id field from Search Detections)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "label": "Reboot Endpoint",
+      "name": "reboot_endpoint",
+      "type": "Containment",
+      "desc": "Reboot an endpoint (command.asset.reboot).",
+      "sampleOutput": "",
+      "inParameters": [
+        {
+          "label": "Machine IDs",
+          "name": "machine_ids",
+          "desc": "Comma-separated endpoint UUIDs (machine.id from Search Endpoints)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        }
+      ],
+      "outParameters": [
+        {
+          "label": "Status",
+          "name": "status",
+          "desc": "Operation status (success/error)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Results",
+          "name": "results",
+          "desc": "Full API response object",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": false,
+          "encrypted": false
+        },
+        {
+          "label": "Total Count",
+          "name": "total_count",
+          "desc": "Number of jobs issued",
+          "type": "Number",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Correlation ID",
+          "name": "correlation_id",
+          "desc": "Parent job correlation ID",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Job ID",
+          "name": "job_id",
+          "desc": "First issued job ID (track status via Get Job)",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        },
+        {
+          "label": "Machine ID",
+          "name": "machine_id",
+          "desc": "Target endpoint ID for the first job",
+          "type": "String",
+          "values": [],
+          "isSecret": false,
+          "optional": true,
+          "encrypted": false
+        }
+      ]
+    }
+  ]
+}
