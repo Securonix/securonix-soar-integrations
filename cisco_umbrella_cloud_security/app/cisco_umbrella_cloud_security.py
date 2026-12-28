@@ -230,6 +230,7 @@ class CiscoUmbrellaCloudSecurity:
     # Test Connection
     # ------------------------------------------------------------------
     def test_connection(self, connectionParameters: dict):
+        connectionParameters = dict(connectionParameters)
         client_id = connectionParameters["client_id"]
         client_secret = connectionParameters["client_secret"]
         base_url = connectionParameters["base_url"].rstrip("/")
@@ -257,7 +258,7 @@ class CiscoUmbrellaCloudSecurity:
     # Actions
     # ------------------------------------------------------------------
     def add_destination(self, request: RequestBody) -> ResponseBody:
-        cp = request.connectionParameters
+        cp = dict(request.connectionParameters)
         client_id = cp["client_id"]
         client_secret = cp["client_secret"]
         base_url = cp["base_url"].rstrip("/")
@@ -265,7 +266,7 @@ class CiscoUmbrellaCloudSecurity:
         verify_ssl = _get_verify_ssl(cp)
         proxies = _get_proxies(cp)
 
-        params = request.parameters
+        params = dict(request.parameters)
         dl_id = _to_positive_int(params["destination_list_id"], "destination_list_id")
         destinations_raw = _normalize_list(params["destinations"])
         if not destinations_raw:
@@ -311,7 +312,7 @@ class CiscoUmbrellaCloudSecurity:
             raise
 
     def get_destinations(self, request: RequestBody) -> ResponseBody:
-        cp = request.connectionParameters
+        cp = dict(request.connectionParameters)
         client_id = cp["client_id"]
         client_secret = cp["client_secret"]
         base_url = cp["base_url"].rstrip("/")
@@ -319,7 +320,7 @@ class CiscoUmbrellaCloudSecurity:
         verify_ssl = _get_verify_ssl(cp)
         proxies = _get_proxies(cp)
 
-        params = request.parameters
+        params = dict(request.parameters)
         dl_id = _to_positive_int(params["destination_list_id"], "destination_list_id")
 
         page = 1
@@ -364,7 +365,7 @@ class CiscoUmbrellaCloudSecurity:
             raise
 
     def delete_destination(self, request: RequestBody) -> ResponseBody:
-        cp = request.connectionParameters
+        cp = dict(request.connectionParameters)
         client_id = cp["client_id"]
         client_secret = cp["client_secret"]
         base_url = cp["base_url"].rstrip("/")
@@ -372,7 +373,7 @@ class CiscoUmbrellaCloudSecurity:
         verify_ssl = _get_verify_ssl(cp)
         proxies = _get_proxies(cp)
 
-        params = request.parameters
+        params = dict(request.parameters)
         dl_id = _to_positive_int(params["destination_list_id"], "destination_list_id")
         ids_raw = _normalize_list(params["destination_ids"])
         if not ids_raw:
@@ -402,7 +403,7 @@ class CiscoUmbrellaCloudSecurity:
             raise
 
     def create_destination_list(self, request: RequestBody) -> ResponseBody:
-        cp = request.connectionParameters
+        cp = dict(request.connectionParameters)
         client_id = cp["client_id"]
         client_secret = cp["client_secret"]
         base_url = cp["base_url"].rstrip("/")
@@ -410,7 +411,7 @@ class CiscoUmbrellaCloudSecurity:
         verify_ssl = _get_verify_ssl(cp)
         proxies = _get_proxies(cp)
 
-        params = request.parameters
+        params = dict(request.parameters)
         name = (params.get("name") or "").strip()
         if not name:
             raise Exception("name is required.")
@@ -468,7 +469,7 @@ class CiscoUmbrellaCloudSecurity:
             raise
 
     def update_destination_list(self, request: RequestBody) -> ResponseBody:
-        cp = request.connectionParameters
+        cp = dict(request.connectionParameters)
         client_id = cp["client_id"]
         client_secret = cp["client_secret"]
         base_url = cp["base_url"].rstrip("/")
@@ -476,7 +477,7 @@ class CiscoUmbrellaCloudSecurity:
         verify_ssl = _get_verify_ssl(cp)
         proxies = _get_proxies(cp)
 
-        params = request.parameters
+        params = dict(request.parameters)
         dl_id = _to_positive_int(params["destination_list_id"], "destination_list_id")
         name = (params.get("name") or "").strip()
         if not name:
