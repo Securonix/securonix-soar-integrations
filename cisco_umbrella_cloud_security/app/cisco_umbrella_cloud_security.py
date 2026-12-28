@@ -118,39 +118,85 @@ def _handle_response_errors(resp, resource_hint: str = ""):
         )
 
 
-class CiscoUmbrellaCloudSecurity:
+_token_cache: dict = {}
 
-    def __init__(self) -> None:
-        self.logger = logging.getLogger()
-        self._token_cache: dict = {}
 
-    # ------------------------------------------------------------------
-    # Auth
-    # ------------------------------------------------------------------
-    def _get_token(self, base_url: str, client_id: str, client_secret: str,
-                   timeout: int, verify_ssl: bool, proxies) -> str:
-        cache_key = (base_url, client_id)
-        cached = self._token_cache.get(cache_key)
-        if cached and time.time() < cached["expiry"] - 30:
-            return cached["token"]
+def _get_token(base_url: str, client_id: str, client_secret: str,
+               timeout: int, verify_ssl: bool, proxies) -> str:
+    cache_key = (base_url, client_id)
+    cached = _token_cache.get(cache_key)
+    if cached and time.time() < cached["expiry"] - 30:
+        return cached["token"]
 
-        credentials = base64.b64encode(
-            f"{client_id}:{client_secret}".encode()
-        ).decode()
+    credentials = base64.b64encode(
+        f"{client_id}:{client_secret}".encode()
+    ).decode()
 
-        token_url = f"{base_url}/auth/v2/token"
+    token_url = f"{base_url}/auth/v2/token"
 
+    try:
+        resp = requests.post(
+            token_url,
+            headers={
+                "Authorization": f"Basic {credentials}",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            data="grant_type=client_credentials",
+            timeout=timeout,
+            verify=verify_ssl,
+            proxies=proxies,
+        )
+    except requests.exceptions.ConnectionError:
+        raise Exception(
+            "Unable to connect to Cisco Umbrella. Please verify base_url and network connectivity."
+        )
+    except requests.exceptions.Timeout:
+        raise Exception("Connection to Cisco Umbrella timed out.")
+
+    if resp.status_code == 401:
+        raise Exception("Authentication failed. Please verify your Cisco Umbrella API credentials.")
+    if resp.status_code == 403:
+        raise Exception(
+            "Authorization failed. Please verify that the API credentials have the required Cisco Umbrella policy scopes."
+        )
+    if resp.status_code != 200:
+        raise Exception(f"Authentication failed: HTTP {resp.status_code}")
+
+    data = resp.json()
+    token = data.get("access_token")
+    if not token:
+        raise Exception("Authentication response missing access_token.")
+
+    expires_in = data.get("expires_in", 3600)
+    _token_cache[(base_url, client_id)] = {
+        "token": token,
+        "expiry": time.time() + expires_in,
+    }
+    return token
+
+
+def _invalidate_token(base_url: str, client_id: str):
+    _token_cache.pop((base_url, client_id), None)
+
+
+def _do_request(base_url: str, client_id: str, client_secret: str,
+                method: str, url: str, timeout: int, verify_ssl: bool,
+                proxies, **kwargs) -> dict:
+    resource_hint = kwargs.pop("resource_hint", "")
+
+    def _execute(token):
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        }
         try:
-            resp = requests.post(
-                token_url,
-                headers={
-                    "Authorization": f"Basic {credentials}",
-                    "Content-Type": "application/x-www-form-urlencoded",
-                },
-                data="grant_type=client_credentials",
+            return requests.request(
+                method, url,
+                headers=headers,
                 timeout=timeout,
                 verify=verify_ssl,
                 proxies=proxies,
+                **kwargs,
             )
         except requests.exceptions.ConnectionError:
             raise Exception(
@@ -159,72 +205,25 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
 
-        if resp.status_code == 401:
-            raise Exception("Authentication failed. Please verify your Cisco Umbrella API credentials.")
-        if resp.status_code == 403:
-            raise Exception(
-                "Authorization failed. Please verify that the API credentials have the required Cisco Umbrella policy scopes."
-            )
-        if resp.status_code != 200:
-            raise Exception(f"Authentication failed: HTTP {resp.status_code}")
+    token = _get_token(base_url, client_id, client_secret, timeout, verify_ssl, proxies)
+    resp = _execute(token)
 
-        data = resp.json()
-        token = data.get("access_token")
-        if not token:
-            raise Exception("Authentication response missing access_token.")
+    if resp.status_code == 401:
+        _invalidate_token(base_url, client_id)
+        token = _get_token(base_url, client_id, client_secret, timeout, verify_ssl, proxies)
+        resp = _execute(token)
 
-        expires_in = data.get("expires_in", 3600)
-        self._token_cache[(base_url, client_id)] = {
-            "token": token,
-            "expiry": time.time() + expires_in,
-        }
-        return token
+    _handle_response_errors(resp, resource_hint)
 
-    def _invalidate_token(self, base_url: str, client_id: str):
-        self._token_cache.pop((base_url, client_id), None)
+    if resp.status_code == 204 or not resp.content:
+        return {}
+    return resp.json()
 
-    # ------------------------------------------------------------------
-    # HTTP helper — with 401 retry once
-    # ------------------------------------------------------------------
-    def _request(self, base_url: str, client_id: str, client_secret: str,
-                 method: str, url: str, timeout: int, verify_ssl: bool,
-                 proxies, **kwargs) -> dict:
-        resource_hint = kwargs.pop("resource_hint", "")
 
-        def _do_request(token):
-            headers = {
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-            }
-            try:
-                return requests.request(
-                    method, url,
-                    headers=headers,
-                    timeout=timeout,
-                    verify=verify_ssl,
-                    proxies=proxies,
-                    **kwargs,
-                )
-            except requests.exceptions.ConnectionError:
-                raise Exception(
-                    "Unable to connect to Cisco Umbrella. Please verify base_url and network connectivity."
-                )
-            except requests.exceptions.Timeout:
-                raise Exception("Connection to Cisco Umbrella timed out.")
+class CiscoUmbrellaCloudSecurity:
 
-        token = self._get_token(base_url, client_id, client_secret, timeout, verify_ssl, proxies)
-        resp = _do_request(token)
-
-        if resp.status_code == 401:
-            self._invalidate_token(base_url, client_id)
-            token = self._get_token(base_url, client_id, client_secret, timeout, verify_ssl, proxies)
-            resp = _do_request(token)
-
-        _handle_response_errors(resp, resource_hint)
-
-        if resp.status_code == 204 or not resp.content:
-            return {}
-        return resp.json()
+    def __init__(self) -> None:
+        self.logger = logging.getLogger()
 
     # ------------------------------------------------------------------
     # Test Connection
@@ -239,7 +238,7 @@ class CiscoUmbrellaCloudSecurity:
         proxies = _get_proxies(connectionParameters)
 
         try:
-            self._request(
+            _do_request(
                 base_url, client_id, client_secret,
                 "GET", f"{base_url}/policies/v2/destinationlists",
                 timeout, verify_ssl, proxies,
@@ -251,7 +250,7 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("Exception while testing Cisco Umbrella connection parameters", exc_info=True)
+            logging.getLogger().error("Exception while testing Cisco Umbrella connection parameters", exc_info=True)
             raise
 
     # ------------------------------------------------------------------
@@ -293,7 +292,7 @@ class CiscoUmbrellaCloudSecurity:
         try:
             for i in range(0, len(dest_objects), MAX_BATCH):
                 batch = dest_objects[i:i + MAX_BATCH]
-                data = self._request(
+                data = _do_request(
                     base_url, client_id, client_secret,
                     "POST", url, timeout, verify_ssl, proxies,
                     resource_hint=f"destination list ID {dl_id}",
@@ -308,7 +307,7 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("error while running action 'add_destination'", exc_info=True)
+            logging.getLogger().error("error while running action 'add_destination'", exc_info=True)
             raise
 
     def get_destinations(self, request: RequestBody) -> ResponseBody:
@@ -343,7 +342,7 @@ class CiscoUmbrellaCloudSecurity:
         url = f"{base_url}/policies/v2/destinationlists/{dl_id}/destinations"
 
         try:
-            data = self._request(
+            data = _do_request(
                 base_url, client_id, client_secret,
                 "GET", url, timeout, verify_ssl, proxies,
                 resource_hint=f"destination list ID {dl_id}",
@@ -361,7 +360,7 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("error while running action 'get_destinations'", exc_info=True)
+            logging.getLogger().error("error while running action 'get_destinations'", exc_info=True)
             raise
 
     def delete_destination(self, request: RequestBody) -> ResponseBody:
@@ -385,7 +384,7 @@ class CiscoUmbrellaCloudSecurity:
         url = f"{base_url}/policies/v2/destinationlists/{dl_id}/destinations/remove"
 
         try:
-            self._request(
+            _do_request(
                 base_url, client_id, client_secret,
                 "DELETE", url, timeout, verify_ssl, proxies,
                 resource_hint=f"destination list ID {dl_id}",
@@ -399,7 +398,7 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("error while running action 'delete_destination'", exc_info=True)
+            logging.getLogger().error("error while running action 'delete_destination'", exc_info=True)
             raise
 
     def create_destination_list(self, request: RequestBody) -> ResponseBody:
@@ -444,7 +443,7 @@ class CiscoUmbrellaCloudSecurity:
         url = f"{base_url}/policies/v2/destinationlists"
 
         try:
-            data = self._request(
+            data = _do_request(
                 base_url, client_id, client_secret,
                 "POST", url, timeout, verify_ssl, proxies,
                 json=body,
@@ -465,7 +464,7 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("error while running action 'create_destination_list'", exc_info=True)
+            logging.getLogger().error("error while running action 'create_destination_list'", exc_info=True)
             raise
 
     def update_destination_list(self, request: RequestBody) -> ResponseBody:
@@ -486,7 +485,7 @@ class CiscoUmbrellaCloudSecurity:
         url = f"{base_url}/policies/v2/destinationlists/{dl_id}"
 
         try:
-            data = self._request(
+            data = _do_request(
                 base_url, client_id, client_secret,
                 "PATCH", url, timeout, verify_ssl, proxies,
                 resource_hint=f"destination list ID {dl_id}",
@@ -507,5 +506,5 @@ class CiscoUmbrellaCloudSecurity:
         except requests.exceptions.Timeout:
             raise Exception("Connection to Cisco Umbrella timed out.")
         except Exception:
-            self.logger.error("error while running action 'update_destination_list'", exc_info=True)
+            logging.getLogger().error("error while running action 'update_destination_list'", exc_info=True)
             raise
